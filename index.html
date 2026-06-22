@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Céu Azul</title>
+<style>
+  :root{
+    --azul-noite: #0a1640;
+    --azul-meio: #1b3a8a;
+    --azul-claro: #6fa8dc;
+    --azul-pastel: #cfe3ff;
+    --dourado: #ffe9b3;
+    --branco: #fdfdff;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html, body{
+    width:100%;
+    overflow-x:hidden;
+    font-family: 'Cormorant', 'Georgia', serif;
+    background: var(--azul-noite);
+    scroll-behavior: smooth;
+  }
+
+  @font-face{
+    font-family:'Cormorant';
+    src: local('Georgia');
+  }
+
+  /* ===================== CÉU DE FUNDO ===================== */
+  .ceu{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg,
+      #050b24 0%,
+      #0a1640 18%,
+      #15296b 38%,
+      #2954a8 58%,
+      #5e93d6 78%,
+      #aecdf0 100%);
+    overflow: hidden;
+  }
+
+  .estrelas{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .estrela{
+    position: absolute;
+    border-radius: 50%;
+    background: var(--branco);
+    box-shadow: 0 0 6px 1px rgba(255,255,255,0.8);
+    animation: cintilar ease-in-out infinite;
+  }
+
+  @keyframes cintilar{
+    0%, 100%{ opacity: .25; transform: scale(0.8); }
+    50%{ opacity: 1; transform: scale(1.15); }
+  }
+
+  .lua{
+    position: absolute;
+    top: 6%;
+    right: 10%;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffef2, #ffe9b3 60%, #e8cf8a 100%);
+    box-shadow: 0 0 60px 20px rgba(255, 233, 179, 0.45);
+  }
+
+  .lua::after{
+    content:'';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: rgba(190,170,120,0.35);
+    top: 20px; left: 28px;
+    box-shadow: 30px 20px 0 -2px rgba(190,170,120,0.25),
+                10px 45px 0 -4px rgba(190,170,120,0.25);
+  }
+
+  /* nuvens */
+  .nuvem{
+    position: absolute;
+    background: rgba(255,255,255,0.85);
+    border-radius: 100px;
+    filter: blur(1px);
+    opacity: 0.8;
+  }
+  .nuvem::before, .nuvem::after{
+    content:'';
+    position: absolute;
+    background: inherit;
+    border-radius: 100px;
+  }
+
+  .nuvem1{ width:180px; height:55px; top: 14%; left: -20%; animation: flutuar1 70s linear infinite; }
+  .nuvem1::before{ width:90px; height:90px; top:-45px; left:18px; }
+  .nuvem1::after{ width:70px; height:70px; top:-30px; left:90px; }
+
+  .nuvem2{ width:140px; height:45px; top: 32%; left: -25%; opacity:.65; animation: flutuar2 95s linear infinite; }
+  .nuvem2::before{ width:70px; height:70px; top:-32px; left:14px; }
+  .nuvem2::after{ width:55px; height:55px; top:-22px; left:70px; }
+
+  .nuvem3{ width:220px; height:60px; top: 55%; left: -30%; opacity:.5; animation: flutuar3 120s linear infinite; }
+  .nuvem3::before{ width:100px; height:100px; top:-50px; left:30px; }
+  .nuvem3::after{ width:80px; height:80px; top:-35px; left:120px; }
+
+  .nuvem4{ width:160px; height:50px; top: 75%; left: -20%; opacity:.55; animation: flutuar1 85s linear infinite; animation-delay: -20s;}
+  .nuvem4::before{ width:80px; height:80px; top:-40px; left:16px; }
+  .nuvem4::after{ width:60px; height:60px; top:-26px; left:80px; }
+
+  @keyframes flutuar1{ from{ transform: translateX(0);} to{ transform: translateX(160vw);} }
+  @keyframes flutuar2{ from{ transform: translateX(0);} to{ transform: translateX(170vw);} }
+  @keyframes flutuar3{ from{ transform: translateX(0);} to{ transform: translateX(180vw);} }
+
+  /* ===================== CONTEÚDO ===================== */
+  .conteudo{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px 90px;
+    color: var(--branco);
+  }
+
+  .selo-iniciais{
+    position: relative;
+    width: 86px;
+    height: 86px;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: surgir 1.6s ease-out 0.3s forwards;
+  }
+
+  .selo-iniciais svg{ width: 100%; height: 100%; }
+
+  .titulo-eyebrow{
+    font-family: 'Trebuchet MS', sans-serif;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: var(--azul-pastel);
+    opacity: 0;
+    animation: surgir 1.4s ease-out 0.6s forwards;
+    margin-bottom: 18px;
+}
+
+  h1{
+    font-size: clamp(2.4rem, 7vw, 4.6rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    text-shadow: 0 0 30px rgba(150, 190, 255, 0.5);
+    opacity: 0;
+    animation: surgir 1.6s ease-out 0.8s forwards;
+  }
+
+  h1 em{
+    font-style: italic;
+    color: var(--dourado);
+  }
+
+  .subtitulo{
+    margin-top: 22px;
+    max-width: 620px;
+    font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+    line-height: 1.75;
+    color: var(--azul-pastel);
+    font-style: italic;
+    opacity: 0;
+    animation: surgir 1.6s ease-out 1.1s forwards;
+  }
+
+  .assinatura{
+    margin-top: 28px;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    color: var(--dourado);
+    opacity: 0;
+    animation: surgir 1.6s ease-out 1.4s forwards;
+  }
+
+  @keyframes surgir{
+    from{ opacity: 0; transform: translateY(18px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  /* player */
+  .player-wrap{
+    margin-top: 50px;
+    width: min(420px, 86vw);
+    opacity: 0;
+    animation: surgir 1.6s ease-out 1.7s forwards;
+  }
+
+  .player-card{
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 18px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+  }
+
+  .player-legenda{
+    margin-top: 14px;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--azul-pastel);
+    opacity: 0.85;
+  }
+
+  .player-card iframe{
+    border-radius: 12px;
+    width: 100%;
+    display: block;
+  }
+
+  /* seta de rolagem */
+  .rolar{
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: surgir 1.4s ease-out 2.1s forwards, balancar 2.4s ease-in-out 3.5s infinite;
+    z-index: 2;
+  }
+  .rolar svg{ width: 26px; height: 26px; stroke: var(--azul-pastel); }
+  @keyframes balancar{ 0%,100%{ transform: translate(-50%, 0); } 50%{ transform: translate(-50%, 10px); } }
+
+  /* ===================== SEÇÃO MENSAGEM ===================== */
+  .secao-carta{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 100px 24px 140px;
+  }
+
+  .carta{
+    max-width: 680px;
+    background: rgba(10, 22, 64, 0.45);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: clamp(32px, 6vw, 64px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    color: var(--azul-pastel);
+    text-align: left;
+  }
+
+  .carta .marca-nuvem{
+    width: 46px;
+    margin-bottom: 26px;
+    opacity: 0.9;
+  }
+
+  .carta h2{
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    color: var(--branco);
+    margin-bottom: 24px;
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  .carta p{
+    font-size: clamp(1.02rem, 2vw, 1.18rem);
+    line-height: 1.95;
+    margin-bottom: 20px;
+  }
+
+  .carta .destaque{
+    color: var(--dourado);
+    font-style: italic;
+  }
+
+  .carta .assinatura-final{
+    margin-top: 36px;
+    text-align: right;
+    font-size: 1.15rem;
+    color: var(--branco);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===================== RODAPÉ / CONSTELAÇÃO ===================== */
+  .rodape{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px 80px;
+  }
+
+  .constelacao{
+    width: 220px;
+    margin: 0 auto 18px;
+    opacity: 0.95;
+  }
+
+  .constelacao .traco{
+    stroke: rgba(255,255,255,0.45);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 5;
+  }
+
+  .constelacao .ponto{
+    fill: var(--dourado);
+    filter: drop-shadow(0 0 4px rgba(255,233,179,0.9));
+  }
+
+  .rodape-texto{
+    color: var(--azul-pastel);
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .rodape-data{
+    margin-top: 6px;
+    color: var(--dourado);
+    font-size: 0.95rem;
+    font-style: italic;
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- CÉU -->
+  <div class="ceu">
+    <div class="estrelas" id="estrelas"></div>
+    <div class="lua"></div>
+    <div class="nuvem nuvem1"></div>
+    <div class="nuvem nuvem2"></div>
+    <div class="nuvem nuvem3"></div>
+    <div class="nuvem nuvem4"></div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="conteudo">
+
+    <!-- selo com iniciais V & M discretas, dentro de um círculo estrelado -->
+    <div class="selo-iniciais" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,233,179,0.4)" stroke-width="1"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,233,179,0.18)" stroke-width="1"/>
+        <text x="33" y="58" text-anchor="middle" font-family="Georgia, serif" font-style="italic"
+              font-size="24" fill="#ffe9b3">V</text>
+        <text x="50" y="58" text-anchor="middle" font-family="Georgia, serif"
+              font-size="16" fill="#cfe3ff" opacity="0.8">&amp;</text>
+        <text x="68" y="58" text-anchor="middle" font-family="Georgia, serif" font-style="italic"
+              font-size="24" fill="#cfe3ff">M</text>
+      </svg>
+    </div>
+
+    <p class="titulo-eyebrow">Para você, minha pessoa favorita</p>
+
+    <h1>Sempre que olhar<br>para o <em>céu azul</em>,<br>pense em nós.</h1>
+
+    <p class="subtitulo">
+      Essa música carrega o jeito como eu sinto você:
+      leve, infinita, do tamanho do céu. Toda vez que ela tocar,
+      quero que você lembre o quanto eu te amo.
+    </p>
+
+    <p class="assinatura">eu &amp; você, sempre</p>
+
+    <div class="player-wrap">
+      <div class="player-card">
+        <iframe
+          data-testid="embed-iframe"
+          style="border-radius:12px"
+          src="https://open.spotify.com/embed/track/3cqeso9qMA6HoISorEoFfk?utm_source=generator"
+          width="100%"
+          height="152"
+          frameBorder="0"
+          allowfullscreen=""
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy">
+        </iframe>
+      </div>
+      <p class="player-legenda">aperte o play e olhe pro céu ☁️</p>
+    </div>
+
+    <div class="rolar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- CARTA -->
+  <section class="secao-carta">
+    <div class="carta">
+      <svg class="marca-nuvem" viewBox="0 0 64 40" fill="none">
+        <path d="M16 30C9 30 4 25.5 4 20c0-5 4-9 9-9.6C14.5 5 19 1.5 25 1.5c6.5 0 11.5 4.3 12.6 10
+                 C44 11 49 15.5 49 21c0 5-4.5 9-10 9H16Z"
+              fill="rgba(255,255,255,0.85)"/>
+      </svg>
+
+      <h2>Uma carta sob o céu de vocês.</h2>
+
+      <p>
+        Meu amor, tem coisas que eu nunca soube explicar com clareza —
+        e o jeito como você me faz sentir é uma delas. Mas sempre que
+        ouço essa música, sinto que ela diz por mim o que eu não
+        consigo colocar em palavras.
+      </p>
+
+      <p>
+        Você é o <span class="destaque">céu azul</span> nos meus dias mais cinzentos,
+        é calma depois da tempestade, é o lugar pra onde eu sempre quero voltar.
+        Cada nuvem que passa aqui em cima foi feita pra lembrar você
+        de algum momento nosso — leve, bonito, e seu, só seu.
+      </p>
+
+      <p>
+        Não importa onde a gente esteja, o céu vai ser sempre o mesmo
+        em cima de nós dois. E onde tiver céu, vai ter a gente.
+      </p>
+
+      <p class="assinatura-final">— com tudo que eu sou, Vinicius.</p>
+    </div>
+  </section>
+
+  <!-- RODAPÉ / CONSTELAÇÃO V & M -->
+  <footer class="rodape">
+    <svg class="constelacao" viewBox="0 0 220 90" aria-hidden="true">
+      <!-- pontos formando sutilmente um "V" e um "M" estilizados como constelação -->
+      <!-- V: pontos -->
+      <line class="traco" x1="20" y1="15" x2="35" y2="60"/>
+      <line class="traco" x1="35" y1="60" x2="50" y2="15"/>
+      <!-- & central -->
+      <line class="traco" x1="50" y1="15" x2="75" y2="40"/>
+      <line class="traco" x1="75" y1="40" x2="100" y2="15"/>
+      <!-- M: pontos -->
+      <line class="traco" x1="120" y1="60" x2="120" y2="15"/>
+      <line class="traco" x1="120" y1="15" x2="150" y2="45"/>
+      <line class="traco" x1="150" y1="45" x2="180" y2="15"/>
+      <line class="traco" x1="180" y1="15" x2="180" y2="60"/>
+
+      <circle class="ponto" cx="20" cy="15" r="2.6"/>
+      <circle class="ponto" cx="35" cy="60" r="2.6"/>
+      <circle class="ponto" cx="50" cy="15" r="2.6"/>
+      <circle class="ponto" cx="75" cy="40" r="2.2"/>
+      <circle class="ponto" cx="100" cy="15" r="2.6"/>
+      <circle class="ponto" cx="120" cy="60" r="2.6"/>
+      <circle class="ponto" cx="120" cy="15" r="2.6"/>
+      <circle class="ponto" cx="150" cy="45" r="2.6"/>
+      <circle class="ponto" cx="180" cy="15" r="2.6"/>
+      <circle class="ponto" cx="180" cy="60" r="2.6"/>
+    </svg>
+    <p class="rodape-texto">uma constelação, dois nomes, um céu só</p>
+    <p class="rodape-data">feito com amor, debaixo do mesmo céu azul</p>
+  </footer>
+
+  <script>
+    // Gera estrelas aleatórias no céu
+    (function gerarEstrelas(){
+      const container = document.getElementById('estrelas');
+      const totalEstrelas = 140;
+      const frag = document.createDocumentFragment();
+
+      for(let i = 0; i < totalEstrelas; i++){
+        const estrela = document.createElement('div');
+        estrela.className = 'estrela';
+
+        const tamanho = Math.random() * 2.4 + 0.6;
+        const topPos = Math.random() * 70; // mais estrelas na parte de cima do céu
+        const leftPos = Math.random() * 100;
+        const duracao = (Math.random() * 3 + 2).toFixed(2);
+        const atraso = (Math.random() * 5).toFixed(2);
+
+        estrela.style.width = tamanho + 'px';
+        estrela.style.height = tamanho + 'px';
+        estrela.style.top = topPos + '%';
+        estrela.style.left = leftPos + '%';
+        estrela.style.animationDuration = duracao + 's';
+        estrela.style.animationDelay = atraso + 's';
+
+        frag.appendChild(estrela);
+      }
+      container.appendChild(frag);
+    })();
+  </script>
+
+</body>
+</html>
